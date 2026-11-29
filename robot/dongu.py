@@ -15,7 +15,7 @@ SURE = 5 * 3600 + 30 * 60    # bir çalıştırmanın en uzun süresi (GitHub s�
 ARALIK = 4 * 60              # maç oynanırken iki okuma arası
 ONCE = 5 * 60                # başlama saatinden bu kadar önce "oynanıyor" sayılır
 SONRA = 135 * 60             # başlama saatinden bu kadar sonrasına kadar
-BEKLE_EN_COK = 3 * 3600      # sıradaki maç en çok bu kadar uzaktaysa beklenir, daha uzaksa çıkılır
+BEKLE_EN_COK = 5 * 3600      # sıradaki maç en çok bu kadar uzaktaysa beklenir (GitHub robotu saatlerce geç uyanabiliyor)
 BASLA = time.time()
 
 
