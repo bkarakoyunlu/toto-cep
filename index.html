@@ -467,25 +467,11 @@ function arsivEkran(){
 
 /* ---------- Kasa: kişilerin kasadaki güncel parası (sadece sahibin "Tüm ekipler" bağlantısında gelir; ekip bağlantılarında yok) */
 function kasaVeri(){let en=null;Object.values(VERI).forEach(d=>{if(d&&d.kasa&&(!en||String(d.yayin||"")>String(en.yayin||"")))en={...d.kasa,yayin:d.yayin}});return en}
-function kasaMetin(k){const L=k.kisiler.filter(x=>x.bakiye<-0.005);
-  return L.length?"Kasa durumu:\n"+L.map(x=>`${x.ad}: ${tl(-x.bakiye)} atmalı`).join("\n"):"Kasada eksi bakiyesi olan yok."}
 function kasaEkran(){const k=kasaVeri();
   if(!k)return `<div class="card empty"><b>Kasa bilgisi yok</b>Kasa sadece senin "Tüm ekipler" bağlantında görünür; bilgisayardaki Toto Masası açıkken kendiliğinden gelir.</div>`;
-  const L=k.kisiler||[],eksi=L.filter(x=>x.bakiye<-0.005),borc=eksi.reduce((a,x)=>a-x.bakiye,0);
-  const fark=k.nesine!=null&&k.toplam!=null?k.nesine-k.toplam:null;
-  return `<div class="card"><h2>Kasa<span class="s">güncelleme ${esc(k.yayin||"")}</span></h2>
-    <div class="tiles"><div class="tile"><div class="l">Kasadaki toplam</div><div class="v" style="font-size:19px">${tl(k.toplam)}</div><div class="small muted">${L.length} kişi${k.sahipsiz?` · kişisiz ${tl(k.sahipsiz)}`:""}</div></div>
-      <div class="tile ${eksi.length?"":"ok"}"><div class="l">Eksidekiler</div><div class="v" style="font-size:19px;${eksi.length?"color:var(--bad)":""}">${eksi.length?tl(borc):"yok"}</div><div class="small muted">${eksi.length?`${eksi.length} kişi para atmalı`:"herkes artıda"}</div></div></div>
-    ${k.nesine!=null?`<div class="small muted" style="margin-top:8px">Nesine bakiyesi ${tl(k.nesine)}${fark!=null&&Math.abs(fark)>=1?` · kasadan ${fark>0?"+":""}${tl(fark)} farklı`:""}</div>`:""}
-    ${eksi.length?`<div class="row" style="margin-top:10px"><button class="btn" id="kasaKopya">Kimin ne atacağını kopyala</button></div>`:""}</div>
-  <div class="card"><h2>Kişiler<span class="s">en eksideki üstte</span></h2>
-    ${L.length?L.map(x=>`<div class="kasa-s"><b>${esc(x.ad)}</b><span class="t ${x.bakiye<-0.005?"neg":x.bakiye>0.005?"pos":""}">${tl(x.bakiye)}</span>
-      <div class="d">${x.bakiye<-0.005?`<b style="color:var(--bad)">${tl(-x.bakiye)} atmalı</b> · `:""}yatırdı ${tl(x.giris)} · harcanan ${tl(x.harcama)} · kazanç ${tl(x.kazanc)}${x.cikis?` · çekti ${tl(x.cikis)}`:""}</div></div>`).join("")
-      :'<div class="small muted">Kasada kişi kaydı yok.</div>'}
-    <div class="small muted" style="margin-top:8px">Bakiye = yatırdığı + kazanç payı − kupon harcaması payı − çektiği. Bilgisayardaki Kasa sayfasıyla aynı hesap; buradan değiştirilemez.</div></div>
-  ${(k.ekipler||[]).length>1?`<div class="card"><h2>Ekipler</h2>${k.ekipler.map(e=>`<div class="kasa-s"><b>${esc(e.ad)}</b><span class="t">${tl(e.bakiye)}</span>${Math.abs(e.ortak||0)>=0.01?`<div class="d">ortak (kişiye dağıtılmamış) ${tl(e.ortak)}</div>`:""}</div>`).join("")}</div>`:""}`}
-document.addEventListener("click",async e=>{if(e.target.id!=="kasaKopya")return;const k=kasaVeri();if(!k)return;const m=kasaMetin(k);
-  try{await navigator.clipboard.writeText(m);toast("Kopyalandı")}catch(_){sheet(`<h3>Kopyala</h3><textarea style="width:100%;min-height:160px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--panel2);color:var(--ink)" readonly>${esc(m)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn" onclick="kapat()">Kapat</button></div>`);const t=document.querySelector("#sheet textarea");if(t){t.focus();t.select()}}});
+  const L=(k.kisiler||[]).slice().sort((a,b)=>a.ad.localeCompare(b.ad,"tr"));
+  return `<div class="card"><h2>Kasadaki paralar<span class="s">${esc(k.yayin||"")}</span></h2>
+    ${L.length?L.map(x=>`<div class="kasa-s"><b>${esc(x.ad)}</b><span class="t">${tl(x.bakiye)}</span></div>`).join(""):'<div class="small muted">Kasada kişi kaydı yok.</div>'}</div>`}
 
 /* ---------- Analiz (bilgisayardaki Analiz sekmesinden gönderilen; burada sadece okunur, hiçbir şey geri gitmez) */
 let ASEC=null,ASEK="ozet";
