@@ -179,7 +179,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tl=n=>n==null||!isFinite(n)?"—":Number(n).toLocaleString("tr-TR",{minimumFractionDigits:0,maximumFractionDigits:2})+" ₺";
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-const KF=10, O="1X2";
+const KF=10, O="1X2", CEP_SURUM="2026-11-30b";
+/* GitHub sayfayı telefonda ~10 dk önbellekte tutuyor: yeni sürüm yayınlandıysa sayfa kendini yeniler */
+async function surumKontrol(){try{const t=await alMetin("index.html"),m=t.match(/CEP_SURUM="([^"]+)"/);
+  if(m&&m[1]!==CEP_SURUM){location.replace(location.pathname.replace(/index\.html$/,"")+"?v="+encodeURIComponent(m[1])+location.hash);return true}}catch(e){}return false}
 let W={},AKTIF=ls("cepHafta")||null,SEKME=ls("cepSekme")||"takip",KSEC=ls("cepKupon")||"hepsi",FILTRE="hepsi",ARA="";
 function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.z);toast.z=setTimeout(()=>e.hidden=true,2600)}
 
@@ -222,7 +225,7 @@ async function alCoz(yol,k){const m=await alMetin(yol),o=COZULEN[yol];if(o&&o.m=
 let ANALIZ_ZAMAN=0;
 function siraOf(ar){const m=String(ar||"").match(/(\d{2})\.(\d{2})\.(\d{4})/);return m?+(m[3]+m[2]+m[1]):0}
 async function yenile(sessiz){
-  if(YUKLENIYOR)return;YUKLENIYOR=true;if(!sessiz)ciz();
+  if(YUKLENIYOR)return;if(!sessiz&&await surumKontrol())return;YUKLENIYOR=true;if(!sessiz)ciz();
   const L=erisimler();let hata=null;const analizAl=!sessiz||SEKME==="analiz"||Date.now()-ANALIZ_ZAMAN>20*60000;if(analizAl)ANALIZ_ZAMAN=Date.now();
   try{SON=await al("veri/sonuclar.json")}catch(e){if(!SON)SON={haftalar:{}};hata="Sonuçlar şu an alınamadı."}
   try{CANLI=await al("veri/canli.json")}catch(e){if(e.status===404)CANLI=null}
@@ -555,7 +558,7 @@ document.addEventListener("click",e=>{if(e.target.id==="kodEkle")kodEkle($("#kod
 
 (function(){const e=erisimCoz(decodeURIComponent(location.hash.slice(1)));if(e)erisimEkle(e)})();
 window.addEventListener("hashchange",()=>{const e=erisimCoz(decodeURIComponent(location.hash.slice(1)));if(e&&erisimEkle(e))yenile(false)});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!KONTROL||Date.now()-KONTROL>60000))yenile(true)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!KONTROL||Date.now()-KONTROL>60000)){surumKontrol();yenile(true)}});
 setInterval(()=>{if(!document.hidden)yenile(true)},60000);
 yenile(false);
 
