@@ -1,5 +1,5 @@
 {
-"guncel": "2026-11-28 21:40",
+"guncel": "2026-11-29 19:27",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "27.11.2026 - 30.11.2026": {
@@ -36,22 +36,22 @@
 "no": 5,
 "tarih": "29.11.2026 13:30",
 "ad": "Çorum FK-Kocaelispor",
-"durum": "",
-"sonuc": null
+"durum": "Bitti / 0-1",
+"sonuc": "2"
 },
 {
 "no": 6,
 "tarih": "29.11.2026 16:00",
 "ad": "Eyüpspor-Başakşehir FK",
-"durum": "",
-"sonuc": null
+"durum": "Bitti / 1-5",
+"sonuc": "2"
 },
 {
 "no": 7,
 "tarih": "29.11.2026 19:00",
 "ad": "Fenerbahçe A.Ş.-Erzurumspor FK",
-"durum": "",
-"sonuc": null
+"durum": "45+159' / 0-0",
+"sonuc": "X"
 },
 {
 "no": 8,
@@ -71,8 +71,8 @@
 "no": 10,
 "tarih": "29.11.2026 17:30",
 "ad": "Freiburg-Leipzig",
-"durum": "",
-"sonuc": null
+"durum": "Bitti / 2-2",
+"sonuc": "X"
 },
 {
 "no": 11,
@@ -92,8 +92,8 @@
 "no": 13,
 "tarih": "29.11.2026 15:00",
 "ad": "Everton-Liverpool",
-"durum": "",
-"sonuc": null
+"durum": "Bitti / 1-1",
+"sonuc": "X"
 },
 {
 "no": 14,
@@ -111,7 +111,7 @@
 }
 ],
 "ikramiye": [],
-"guncel": "2026-11-28 21:40"
+"guncel": "2026-11-29 19:27"
 },
 "24.11.2026 - 28.11.2026": {
 "maclar": [
