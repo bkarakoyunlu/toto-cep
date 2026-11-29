@@ -84,6 +84,15 @@ main{padding-block:12px 96px;padding-left:max(16px,env(safe-area-inset-left,0px)
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
 .tab{flex:1;border:0;background:none;padding:9px 4px 10px;font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 .tab svg{width:22px;height:22px}
+.kasa-s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.kasa-s:first-of-type{border-top:0}
+.kasa-s b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kasa-s .t{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;text-align:right}
+.kasa-s .t.neg{color:var(--bad)} .kasa-s .t.pos{color:var(--ok)}
+.kasa-s .d{grid-column:1/-1;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.canli{display:inline-flex;align-items:center;gap:4px;color:var(--bad);font-weight:700}
+.canli i{width:7px;height:7px;border-radius:50%;background:var(--bad)}
+@media (prefers-reduced-motion:no-preference){.canli i{animation:nab 1.2s ease-in-out infinite}@keyframes nab{50%{opacity:.25}}}
 .tab.on{color:var(--accent)}
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}
 table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;width:100%}
@@ -159,6 +168,7 @@ td.d{background:var(--ok-soft);color:var(--ok)} td.y{background:var(--bad-soft);
   <button class="tab" data-t="ihtimal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>İhtimaller</button>
   <button class="tab" data-t="kolon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>Kolonlar</button>
   <button class="tab" data-t="analiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 11h6M11 8v6"/></svg>Analiz</button>
+  <button class="tab" data-t="kasa" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg>Kasa</button>
   <button class="tab" data-t="arsiv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v13H4zM2 3h20v4H2zM10 12h4"/></svg>Arşiv</button>
 </nav>
 <div id="sheet" hidden></div>
@@ -198,23 +208,32 @@ async function coz(obj,sifre){
   return JSON.parse(new TextDecoder().decode(pt))}
 
 /* ---------- veri: herkese açık sonuçlar + şifreli ekip dosyaları */
-let SON=null,VERI={},ANALIZ={},YUKLENIYOR=false,SONHATA=null,KONTROL=null;
+let SON=null,CANLI=null,VERI={},ANALIZ={},YUKLENIYOR=false,SONHATA=null,KONTROL=null;
 /* analiz dosyası: şifre çözüldükten sonra gzip'li JSON */
 async function analizAc(d){if(!d||!d.gz)return d;
   if(typeof DecompressionStream==="undefined")throw new Error("eski");
   const akis=new Blob([b64(d.gz)]).stream().pipeThrough(new DecompressionStream("gzip"));
   return JSON.parse(await new Response(akis).text())}
-async function al(yol){const r=await fetch(yol+"?t="+Date.now(),{cache:"no-store"});if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}return r.json()}
+async function alMetin(yol){const r=await fetch(yol+"?t="+Date.now(),{cache:"no-store"});if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}return r.text()}
+async function al(yol){return JSON.parse(await alMetin(yol))}
+/* aynı dosya tekrar geldiyse şifre yeniden çözülmez */
+const COZULEN={};
+async function alCoz(yol,k){const m=await alMetin(yol),o=COZULEN[yol];if(o&&o.m===m&&o.k===k)return o.v;const v=await coz(JSON.parse(m),k);COZULEN[yol]={m,k,v};return v}
+let ANALIZ_ZAMAN=0;
 function siraOf(ar){const m=String(ar||"").match(/(\d{2})\.(\d{2})\.(\d{4})/);return m?+(m[3]+m[2]+m[1]):0}
 async function yenile(sessiz){
   if(YUKLENIYOR)return;YUKLENIYOR=true;if(!sessiz)ciz();
-  const L=erisimler();let hata=null;
+  const L=erisimler();let hata=null;const analizAl=!sessiz||SEKME==="analiz"||Date.now()-ANALIZ_ZAMAN>20*60000;if(analizAl)ANALIZ_ZAMAN=Date.now();
   try{SON=await al("veri/sonuclar.json")}catch(e){if(!SON)SON={haftalar:{}};hata="Sonuçlar şu an alınamadı."}
+  try{CANLI=await al("veri/canli.json")}catch(e){if(e.status===404)CANLI=null}
   await Promise.all(L.map(async e=>{let kd;
-    try{const d=await coz(await al("veri/e/"+e.id+".json"),e.k);VERI[e.id]=d;e.ad=d.baslik||e.ad;e.yayin=d.yayin;kd="ok"}
+    try{const d=await alCoz("veri/e/"+e.id+".json",e.k);VERI[e.id]=d;e.ad=d.baslik||e.ad;e.yayin=d.yayin;kd="ok"}
     catch(err){kd=err.status===404?"yok":err.message==="sifre"?"sifre":"hata";if(err.status===404||err.message==="sifre")delete VERI[e.id]}
-    let ad;try{ANALIZ[e.id]=await analizAc(await coz(await al("veri/a/"+e.id+".json"),e.k));ad="ok"}
-    catch(err){ad=err.status===404?"yok":err.message==="sifre"?"sifre":"hata";if(err.status===404||err.message==="sifre")delete ANALIZ[e.id]}
+    /* analiz dosyası büyük: dakikalık sessiz kontrolde değil, elle yenilemede / 20 dakikada bir / Analiz açıkken alınır */
+    let ad=e.adurum;
+    if(analizAl||!(e.id in ANALIZ)){try{ANALIZ[e.id]=await analizAc(await alCoz("veri/a/"+e.id+".json",e.k));ad="ok"}
+      catch(err){ad=err.status===404?"yok":err.message==="sifre"?"sifre":"hata";if(err.status===404||err.message==="sifre")delete ANALIZ[e.id]}
+      e.adurum=ad}
     e.durum=kd==="ok"||ad==="ok"?"ok":kd==="yok"&&ad!=="yok"?ad:kd}));
   erisimKaydet(L);KONTROL=new Date();
   const eski=JSON.stringify(W);W=kur();YUKLENIYOR=false;SONHATA=hata;
@@ -225,19 +244,35 @@ async function yenile(sessiz){
 function sonucBul(ar){const H=(SON&&SON.haftalar)||{};if(!ar)return null;const bas=String(ar).slice(0,10);
   const aday=Object.entries(H).filter(([k])=>k===ar||k.slice(0,10)===bas).map(([,v])=>v);
   return aday.sort((a,b)=>String(b.guncel||"").localeCompare(String(a.guncel||"")))[0]||null}
+/* Nesine maç oynanırken de o anki skora göre 1/X/2 yazıyor: dakika görünen satır bitmiş sayılmaz */
+const canliDurum=d=>!!d&&!/^bitti/i.test(d)&&/\d+\s*(\+\s*\d+)?\s*'|^İY|devre|başladı/i.test(d);
+const skorSonuc=(a,b)=>a>b?"1":a<b?"2":"X";
 function kur(){const W2={};
   Object.values(VERI).forEach(d=>(d.haftalar||[]).forEach(h=>{const id=h.aralik||h.ad;if(!id)return;
-    const w=W2[id]=W2[id]||{id,ad:h.aralik||h.ad,aralik:h.aralik||"",maclar:h.maclar||[],kuponlar:[],sira:siraOf(h.aralik)||0,yS:h.sonuclar,yI:h.ikramiye};
+    const w=W2[id]=W2[id]||{id,ad:h.aralik||h.ad,aralik:h.aralik||"",maclar:h.maclar||[],kuponlar:[],sira:siraOf(h.aralik)||0,yS:h.sonuclar,ySk:h.skorlar,yI:h.ikramiye};
+    if(h.olasilik&&h.olasilik.p&&(!w.olas||String(h.olasilik.zaman||"")>String(w.olas.zaman||"")))w.olas=h.olasilik;
     (h.kuponlar||[]).forEach(k=>{if(!w.kuponlar.find(x=>x.ad===k.ad))w.kuponlar.push({ad:k.ad||"Kupon",kolonlar:(k.kolonlar||[]).filter(c=>/^[1X2]{15}$/.test(c))})})}));
   Object.values(ANALIZ).forEach(d=>(d.haftalar||[]).forEach(h=>{const id=h.aralik;if(!id)return;
     const bas=String(id).slice(0,10),var_=Object.keys(W2).find(k=>k===id||k.slice(0,10)===bas);
     if(!var_)W2[id]={id,ad:id,aralik:id,maclar:(h.maclar||[]).map(m=>m.kisa||""),kuponlar:[],sira:siraOf(id)||0}}));
-  Object.values(W2).forEach(w=>{const r=sonucBul(w.aralik);
-    if(r&&r.maclar&&r.maclar.length>=15){w.sonuclar=r.maclar.slice(0,15).map(m=>m.sonuc||null);w.durum=r.maclar.map(m=>m.durum||"");w.tarih=r.maclar.map(m=>m.tarih||"");
-      w.ikramiye={};(r.ikramiye||[]).forEach(x=>{w.ikramiye[x.bilen]=x.kazanc});w.guncel=r.guncel}
-    else{w.sonuclar=Array.from({length:15},(_,i)=>(w.yS||[])[i]||null);w.ikramiye=w.yI||{}}
-    delete w.yS;delete w.yI;
-    if(!w.maclar.some(Boolean)&&r)w.maclar=r.maclar.map(m=>m.ad)});
+  Object.values(W2).forEach(w=>{const r=sonucBul(w.aralik),rm=r&&r.maclar&&r.maclar.length>=15?r.maclar.slice(0,15):null;
+    const c=CANLI&&CANLI.aralik&&String(CANLI.aralik).slice(0,10)===String(w.aralik).slice(0,10)?CANLI.maclar||{}:{};
+    w.sonuclar=[];w.durum=[];w.tarih=[];w.canli=[];
+    for(let i=0;i<15;i++){const m=rm?rm[i]||{}:{},cm=c[i],pc=(w.yS||[])[i];let s=null,d=m.durum||"",cl=null;
+      if(m.sonuc&&!canliDurum(m.durum))s=m.sonuc;
+      else if(pc==="1"||pc==="X"||pc==="2"){s=pc;if(!d&&(w.ySk||[])[i])d="Bitti / "+w.ySk[i]}
+      if(cm&&cm.ev!=null&&cm.dep!=null){
+        if(cm.durum==="finished"){if(!s){s=skorSonuc(cm.ev,cm.dep);d="Bitti / "+cm.ev+"-"+cm.dep}}
+        else if(!s&&(cm.durum==="inprogress"||cm.durum==="halftime")){cl={ev:cm.ev,dep:cm.dep,dk:cm.durum==="halftime"?45:(cm.dakika||null),iy:cm.durum==="halftime"};
+          d=(cl.iy?"İY":(cl.dk?cl.dk+"'":"canlı"))+" / "+cm.ev+"-"+cm.dep}}
+      if(!s&&!cl&&canliDurum(m.durum)){const k=String(m.durum).match(/(\d+)\s*-\s*(\d+)\s*$/),dk=String(m.durum).match(/^(\d+)/);
+        if(k)cl={ev:+k[1],dep:+k[2],dk:/^İY/i.test(m.durum)?45:dk?Math.min(+dk[1],90):null,iy:/^İY/i.test(m.durum)}}
+      w.sonuclar.push(s);w.durum.push(d);w.tarih.push(m.tarih||"");w.canli.push(cl)}
+    if(rm){w.ikramiye={};(r.ikramiye||[]).forEach(x=>{w.ikramiye[x.bilen]=x.kazanc});w.guncel=r.guncel}
+    if(!w.ikramiye||!Object.keys(w.ikramiye).length)w.ikramiye=w.yI||{};
+    if(c&&Object.keys(c).length&&CANLI.zaman){const z=String(CANLI.zaman).replace("T"," ").slice(0,16);if(!w.guncel||z>w.guncel)w.guncel=z}
+    delete w.yS;delete w.ySk;delete w.yI;
+    if(!w.maclar.some(Boolean)&&rm)w.maclar=rm.map(m=>m.ad)});
   return W2}
 function saat(d){return d?d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):""}
 function durumMetni(){const w=hafta();const sorun=erisimler().filter(e=>e.durum&&e.durum!=="ok").length;
@@ -260,7 +295,9 @@ function ciz(){
   const sel=$("#haftaSec");const ids=Object.keys(W).sort((a,b)=>(W[b].sira||0)-(W[a].sira||0));
   if(AKTIF&&!W[AKTIF])AKTIF=null;if(!AKTIF&&ids.length)AKTIF=ids[0];
   sel.innerHTML=ids.length?ids.map(id=>`<option value="${esc(id)}" ${id===AKTIF?"selected":""}>${esc(W[id].ad||W[id].aralik||"Hafta")}</option>`).join(""):'<option>Hafta yok</option>';
+  const kasaVar=!!kasaVeri();$('.tab[data-t="kasa"]').hidden=!kasaVar;if(SEKME==="kasa"&&!kasaVar)SEKME="takip";
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t===SEKME));
+  if(SEKME==="kasa"){$("#ana").innerHTML=kasaEkran();$("#alt").innerHTML=`<span>${durumMetni()}</span>`;return}
   const w=hafta();
   $("#alt").innerHTML=w?`<span>${esc(w.aralik||"")}</span><span>${kuponlar(w).length} ekip · ${kuponlar(w).reduce((a,k)=>a+k.kolonlar.length,0)} kolon</span><span>${durumMetni()}</span>`:`<span>${durumMetni()}</span>`;
   const a=$("#ana");
@@ -280,10 +317,28 @@ function kupSecici(w){const K=kuponlar(w);return K.length>1?`<div class="chips">
 let SEN={},IHT={},SECIM={},IFILTRE="12";
 function hepsiKol(K){return K.flatMap(k=>k.kolonlar)}
 function yuzdeTahmin(cs){const P=Array.from({length:15},()=>[0,0,0]);cs.forEach(c=>{for(let i=0;i<15;i++)P[i][O.indexOf(c[i])]++});return P.map(a=>{const t=a[0]+a[1]+a[2]||1;return a.map(x=>x/t)})}
+/* gerçek ihtimal: bilgisayardan gelen maç yüzdeleri (analiz + piyasa karışımı). Oynanan maçta skor ve dakikaya göre
+   güncellenir (Poisson: maç öncesi yüzdelerden iki takımın gol beklentisi çıkarılır, kalan süreye göre oynatılır).
+   Bilgisayardan yüzde gelmeyen maçta kolonların dağılımı kullanılır. */
+function poi(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
+function sonucOlas(l1,l2,a,b){const r=[0,0,0];for(let x=0;x<=9;x++){const px=poi(l1,x);for(let y=0;y<=9;y++){const f=a+x-(b+y);r[f>0?0:f<0?2:1]+=px*poi(l2,y)}}const t=r[0]+r[1]+r[2]||1;return r.map(v=>v/t)}
+const LAM={};
+function lambdalar(p){const k=p.map(v=>(+v).toFixed(3)).join();if(LAM[k])return LAM[k];let en=null;
+  for(let T=1.6;T<=3.61;T+=0.2)for(let sh=0.12;sh<=0.881;sh+=0.02){const q=sonucOlas(T*sh,T*(1-sh),0,0),e=(q[0]-p[0])**2+(q[1]-p[1])**2+(q[2]-p[2])**2;if(!en||e<en.e)en={e,l1:T*sh,l2:T*(1-sh)}}
+  return LAM[k]=en}
+function canliOlas(base,cl){const L=lambdalar(base),kalan=cl.iy?0.5:cl.dk?Math.max(0,90-Math.min(cl.dk,90))/90:0.5;return sonucOlas(L.l1*kalan,L.l2*kalan,cl.ev,cl.dep)}
+function gercekVar(w){return !!(w.olas&&w.olas.p&&w.olas.p.some(Boolean))}
+function gercekP(w,cs){const Pk=yuzdeTahmin(cs),G=(w.olas&&w.olas.p)||[];
+  return Pk.map((pk,i)=>{const g=G[i]&&G[i].length===3?G[i].map(Number):null,cl=(w.canli||[])[i];
+    if(cl)return canliOlas(g||pk,cl);return g||pk})}
+function pAnahtar(P){return P.map(p=>p.map(v=>v.toFixed(3)).join(",")).join(";")}
+function ihtimalNotu(w,ek){const c=(w.canli||[]).filter(Boolean).length;
+  return gercekVar(w)?`Gerçek ihtimale göre: ${esc(ek)}kalan maçlar bilgisayardaki yüzdelerle (${esc(w.olas.kaynak||"analiz + piyasa")})${c?`; oynanan ${c} maçta skor ve dakika da hesaba katılır`:""}.`
+    :`Bilgisayardan maç yüzdeleri henüz gelmedi; ${esc(ek)}kalan maçlar kolonların 1/X/2 dağılımına göre (yaklaşık). Bilgisayarda Toto Masası açılınca yüzdeler de gelir.`}
 function sansSay(cs,son){const r={12:0,13:0,14:0,15:0};cs.forEach(c=>{const t=kolonOz(c,son).tavan;if(t>=12)r[12]++;if(t>=13)r[13]++;if(t>=14)r[14]++;if(t>=15)r[15]++});return r}
 function bilenSay(cs,son){const r={12:0,13:0,14:0,15:0};cs.forEach(c=>{const d=kolonOz(c,son).d;if(d>=12)r[Math.min(d,15)]++});return r}
-function ihtimal(cs,son,anahtar){if(IHT[anahtar])return IHT[anahtar];
-  const P=yuzdeTahmin(cs),N=cs.length,acik=son.map((s,i)=>s?-1:i).filter(i=>i>=0);
+function ihtimal(cs,son,anahtar,P){P=P||yuzdeTahmin(cs);anahtar+="|"+pAnahtar(P);if(IHT[anahtar])return IHT[anahtar];
+  const N=cs.length,acik=son.map((s,i)=>s?-1:i).filter(i=>i>=0);
   const taban=new Int8Array(N);cs.forEach((c,j)=>{let d=0;for(let i=0;i<15;i++)if(son[i]&&c[i]===son[i])d++;taban[j]=d});
   const L=acik.map(i=>{const a=[[],[],[]];cs.forEach((c,j)=>a[O.indexOf(c[i])].push(j));return a.map(x=>Int32Array.from(x))});
   const sim=Math.round(Math.min(20000,Math.max(3000,6e6/Math.max(1,N*Math.max(1,acik.length))))),ust=[0,0,0,0],h=new Int8Array(N);
@@ -293,7 +348,7 @@ function ihtimal(cs,son,anahtar){if(IHT[anahtar])return IHT[anahtar];
   return IHT[anahtar]={p:ust.map(v=>v/sim),sim}}
 const yz=x=>x==null?"—":x<=0?"%0":x<0.001?"<%0,1":"%"+(x*100).toLocaleString("tr-TR",{maximumFractionDigits:x<0.1?1:0});
 function dortKutu(baslik,degerler,alt,vurgu){return `<div class="small muted" style="margin:12px 0 6px">${baslik}</div><div class="tiles4">${[12,13,14,15].map((b,i)=>`<div class="tile ${vurgu&&degerler[i]&&degerler[i]!=="0"&&degerler[i]!=="%0"?"ok":""}"><div class="l">${b}${b<15?"+":""}</div><div class="v">${degerler[i]}</div></div>`).join("")}</div>${alt?`<div class="small muted" style="margin-top:6px">${alt}</div>`:""}`}
-function macDurumu(w,i){const d=(w.durum||[])[i]||"",s=(w.sonuclar||[])[i];if(s||/^bitti/i.test(d))return"bitti";return d?"suruyor":"baslamadi"}
+function macDurumu(w,i){const d=(w.durum||[])[i]||"",s=(w.sonuclar||[])[i];if(s||/^bitti/i.test(d))return"bitti";return (w.canli||[])[i]||canliDurum(d)||(d&&!/ertelen|iptal/i.test(d))?"suruyor":"baslamadi"}
 function skor(w,i){const d=(w.durum||[])[i]||"";const m=d.split("/");return m.length>1?m[1].trim():""}
 
 /* ---------- Sonuç takibi (sade) */
@@ -308,12 +363,13 @@ function takipEkran(w){
     </div>
     ${bitti?dortKutu("Bilen kolon sayısı",[12,13,14,15].map(b=>String(bilenSay(cs,son)[b])),"",true)
       :dortKutu("Bilme şansı olan kolon sayısı",[12,13,14,15].map(b=>String(sans[b])),"Biten maçlara göre o sayıya hâlâ ulaşabilen kolonlar.",true)+
-       dortKutu("Bilme ihtimali (en az bir kolonun)",ihtimal(cs,son,"t|"+w.id+"|"+KSEC+"|"+son.map(x=>x||"-").join("")).p.map(yz),"Biten maçlar sabit; kalan maçlar kolonlarındaki 1/X/2 dağılımına (yani yüzdelerine) göre.",true)}
+       dortKutu("Bilme ihtimali (en az bir kolonun)",ihtimal(cs,son,"t|"+w.id+"|"+KSEC+"|"+son.map(x=>x||"-").join(""),gercekP(w,cs)).p.map(yz),ihtimalNotu(w,"biten maçlar sabit, "),true)}
     ${K.length>1?`<div class="small" style="margin-top:12px;display:grid;gap:4px">${K.map(k=>{const s2=sansSay(k.kolonlar,son),x=ozet([k],son);return `<div class="row" style="justify-content:space-between"><span>${esc(k.ad)}</span><span class="num muted">${k.kolonlar.length} kolon · en iyi ${x.biten?x.en:"—"} · 12+ şansı ${s2[12]}</span></div>`}).join("")}</div>`:""}
   </div>`;
+  const GP=gercekP(w,cs);
   h+=`<div class="card"><h2>Maçlar</h2>${(w.maclar||Array(15).fill("")).map((ad,i)=>{const s=son[i],n=cs.length,dur=macDurumu(w,i);
-      const tut=s&&n?cs.filter(c=>c[i]===s).length/n:null;
-      return `<div class="mac"><div class="no">${i+1}</div><div class="ad"><b>${esc(ad||`${i+1}. maç`)}</b><div class="small muted">${macDurum(w,i)}${tut!=null?` · kolonların <b style="color:var(${tut>=.5?"--ok":"--bad"})">%${Math.round(tut*100)}</b>'i tuttu`:""}</div></div>
+      const tut=s&&n?cs.filter(c=>c[i]===s).length/n:null,pp=!s&&(gercekVar(w)||(w.canli||[])[i])?GP[i]:null;
+      return `<div class="mac"><div class="no">${i+1}</div><div class="ad"><b>${esc(ad||`${i+1}. maç`)}</b><div class="small muted">${(w.canli||[])[i]?'<span class="canli"><i></i>'+macDurum(w,i)+"</span>":macDurum(w,i)}${tut!=null?` · kolonların <b style="color:var(${tut>=.5?"--ok":"--bad"})">%${Math.round(tut*100)}</b>'i tuttu`:""}${pp?` · ihtimal ${pp.map(v=>Math.round(v*100)).join("/")}`:""}</div></div>
         <div>${s?`<span class="k k${s}" style="width:30px;height:28px">${s}</span>`:dur==="suruyor"?'<span class="pill warn">oynanıyor</span>':'<span class="muted small">—</span>'}</div></div>`}).join("")}</div>`;
   return h}
 
@@ -328,7 +384,7 @@ function ihtimalEkran(w){
     <div class="row" style="margin-top:10px"><button class="btn" id="ihGercek">Gerçek sonuçlarla doldur</button><button class="btn" id="ihTemiz">Temizle</button></div>
     ${sayi===15?dortKutu("Bu sonuçlarla bilen kolon sayısı",[12,13,14,15].map(b=>String(bilenSay(cs,sec)[b])),"",true)
       :dortKutu("Bilme şansı olan kolon sayısı",[12,13,14,15].map(b=>String(sans[b])),"Seçtiğin sonuçlarla o sayıya hâlâ ulaşabilen kolonlar.",true)+
-       dortKutu("Bilme ihtimali (en az bir kolonun)",ihtimal(cs,sec,anahtar).p.map(yz),"Seçmediğin maçlar kolonlarındaki dağılıma (yüzdelerine) göre.",true)}
+       dortKutu("Bilme ihtimali (en az bir kolonun)",ihtimal(cs,sec,anahtar,gercekP(w,cs)).p.map(yz),ihtimalNotu(w,"seçtiğin maçlar sabit, "),true)}
   </div>`;
   h+=`<div class="card"><h2>Maçlar<span class="s">dokunarak seç, tekrar dokununca kalkar</span></h2>${(w.maclar||Array(15).fill("")).map((ad,i)=>{const g=(w.sonuclar||[])[i],dur=macDurumu(w,i);
     return `<div class="mac"><div class="no">${i+1}</div><div class="ad"><b>${esc(ad||`${i+1}. maç`)}</b><div class="small muted">${dur==="bitti"?`bitti${g?` · gerçek: ${g}`:""}${skor(w,i)?" · "+esc(skor(w,i)):""}`:dur==="suruyor"?"oynanıyor "+esc(skor(w,i)):esc((w.tarih||[])[i]||"başlamadı")}</div></div>
@@ -350,29 +406,36 @@ function etki(K,son){const cs=K.flatMap(k=>k.kolonlar),yan=cs.map(c=>kolonOz(c,s
   son.forEach((s,i)=>{if(s)return;const v=[..."1X2"].map(o=>{let t12=0,t13=0,tav=0;cs.forEach((c,j)=>{const t=15-yan[j]-(c[i]===o?0:1);if(t>=12)t12++;if(t>=13)t13++;if(t>tav)tav=t});return {o,t12,t13,tav}});
     R.push({i,v,fark:Math.max(...v.map(x=>x.t12))-Math.min(...v.map(x=>x.t12))})});return R}
 
-function senaryoAnahtar(w,son){return w.id+"|"+KSEC+"|"+son.map(x=>x||"-").join("")}
-function senaryoHesapla(K,son){
+function senaryoAnahtar(w,son){return w.id+"|"+KSEC+"|"+son.map(x=>x||"-").join("")+"|"+((w.olas&&w.olas.zaman)||"")+"|"+(w.canli||[]).map(c=>c?c.ev+"-"+c.dep+"-"+c.dk:"").join()}
+function senaryoHesapla(K,son,PP){
   const kal=son.map((s,i)=>s?-1:i).filter(i=>i>=0),k=kal.length,m=new Map();
   K.forEach(kp=>kp.kolonlar.forEach(c=>{const d0=kolonOz(c,son).d,p=kal.map(i=>c[i]).join("");if(!(m.get(p)>=d0))m.set(p,d0)}));
   const P=[...m].map(([p,d0])=>({a:[...p].map(x=>O.indexOf(x)),d0})).sort((a,b)=>b.d0-a.d0);
-  const toplam=3**k,ornek=toplam*P.length*Math.max(k,1)>4e7,n=ornek?20000:toplam,dag={},s=new Array(k);let enKotu=null;
+  const toplam=3**k,ornek=toplam*P.length*Math.max(k,1)>4e7,n=ornek?20000:toplam,dag={},wdag={},s=new Array(k);let enKotu=null;
   for(let t=0;t<n;t++){
     if(ornek){for(let j=0;j<k;j++)s[j]=Math.floor(Math.random()*3)}else{let x=t;for(let j=0;j<k;j++){s[j]=x%3;x=(x/3)|0}}
     let best=0;for(const q of P){if(q.d0+k<=best)break;let d=q.d0;const a=q.a;for(let j=0;j<k;j++)if(a[j]===s[j])d++;if(d>best){best=d;if(best===15)break}}
-    dag[best]=(dag[best]||0)+1;if(!enKotu||best<enKotu.b)enKotu={b:best,s:s.slice()}}
+    dag[best]=(dag[best]||0)+1;if(!enKotu||best<enKotu.b)enKotu={b:best,s:s.slice()};
+    if(PP&&!ornek){let w=1;for(let j=0;j<k;j++)w*=PP[kal[j]][s[j]];wdag[best]=(wdag[best]||0)+w}}
+  /* gerçek ihtimal: dizi çok fazlaysa sonuçlar maçların yüzdelerine göre çekilir */
+  if(PP&&ornek){const m2=20000;for(let t=0;t<m2;t++){for(let j=0;j<k;j++){const p=PP[kal[j]],u=Math.random();s[j]=u<p[0]?0:u<p[0]+p[1]?1:2}
+    let best=0;for(const q of P){if(q.d0+k<=best)break;let d=q.d0;const a=q.a;for(let j=0;j<k;j++)if(a[j]===s[j])d++;if(d>best){best=d;if(best===15)break}}
+    wdag[best]=(wdag[best]||0)+1/m2}}
   const bq=P.reduce((a,q)=>q.d0>a.d0?q:a,P[0]);
-  return {k,kal,n,ornek,dag,enIyi:{b:bq.d0+k,s:bq.a.slice()},enKotu}}
+  return {k,kal,n,ornek,dag,wdag:PP?wdag:null,enIyi:{b:bq.d0+k,s:bq.a.slice()},enKotu}}
 function senaryoKart(w,K,son){const kal=son.filter(x=>!x).length;if(!kal||!K.length)return "";
   const r=SEN[senaryoAnahtar(w,son)];
   let h=`<div class="card"><h2>Senaryolar<span class="s">kalan ${kal} maçın bütün sonuç dizileri</span></h2>`;
   if(!r)return h+`<div class="small muted" style="margin-bottom:10px">${kal} maç kaldı, yani ${(3**kal).toLocaleString("tr-TR")} farklı sonuç dizisi var. Her birinde en iyi kolonunun kaç bildiği sayılır.</div><button class="btn pri" id="senBtn">Senaryoları hesapla</button></div>`;
   const ge=b=>Object.entries(r.dag).filter(([d])=>+d>=b).reduce((a,[,n])=>a+n,0),pct=x=>{const p=100*x/r.n;return p>0&&p<1?"<1":Math.round(p)};
+  const gw=b=>r.wdag?Object.entries(r.wdag).filter(([d])=>+d>=b).reduce((a,[,n])=>a+n,0):null;
   const yol=x=>x.s.map((v,j)=>`<span style="display:inline-flex;flex-direction:column;align-items:center;gap:1px"><span class="small muted num">${r.kal[j]+1}</span><span class="k k${O[v]}">${O[v]}</span></span>`).join("");
-  return h+`<div class="tiles">${[15,14,13,12].map(b=>`<div class="tile ${ge(b)?"ok":""}"><div class="l">${b}${b<15?"+":""} bilinen dizi</div><div class="v">%${pct(ge(b))}</div><div class="small muted num">${ge(b).toLocaleString("tr-TR")} / ${r.n.toLocaleString("tr-TR")}${r.ornek?" deneme":""}</div></div>`).join("")}</div>
+  return h+`<div class="tiles">${[15,14,13,12].map(b=>r.wdag?`<div class="tile ${gw(b)>0?"ok":""}"><div class="l">${b}${b<15?"+":""} gerçek ihtimal</div><div class="v">${yz(gw(b))}</div><div class="small muted num">dizilerde %${pct(ge(b))} · ${ge(b).toLocaleString("tr-TR")} / ${r.n.toLocaleString("tr-TR")}${r.ornek?" deneme":""}</div></div>`
+      :`<div class="tile ${ge(b)?"ok":""}"><div class="l">${b}${b<15?"+":""} bilinen dizi</div><div class="v">%${pct(ge(b))}</div><div class="small muted num">${ge(b).toLocaleString("tr-TR")} / ${r.n.toLocaleString("tr-TR")}${r.ornek?" deneme":""}</div></div>`).join("")}</div>
     <div style="margin-top:12px;display:grid;gap:10px">
       <div><div class="small"><b>En iyi yol</b> · en iyi kolon <b>${r.enIyi.b}</b> bilir</div><div class="row" style="gap:4px;margin-top:4px">${yol(r.enIyi)}</div></div>
       <div><div class="small"><b>En kötü yol</b> · en iyi kolon <b>${r.enKotu.b}</b> bilir</div><div class="row" style="gap:4px;margin-top:4px">${yol(r.enKotu)}</div></div></div>
-    <div class="small muted" style="margin-top:10px">Her sonuç eşit sayılır, favori/sürpriz farkı yoktur: yüzde "kaç ihtimalde" demektir, gerçek olasılık değildir.${r.ornek?" Dizi sayısı çok fazla olduğu için 20.000 rastgele dizi denendi; en kötü yol yaklaşıktır.":""}</div></div>`}
+    <div class="small muted" style="margin-top:10px">${r.wdag?`Büyük sayı gerçek ihtimal: her dizi, maçların yüzdelerine göre ağırlıklı (favorinin kazandığı dizi daha olası). Küçük satır: favori/sürpriz farkı gözetmeden dizilerin yüzde kaçında o sayıya ulaşılıyor. ${gercekVar(hafta())?"":"Bilgisayardan maç yüzdeleri gelmediği için kolonların dağılımı kullanıldı."}`:`Her sonuç eşit sayılır, favori/sürpriz farkı yoktur.`}${r.ornek?" Dizi sayısı çok fazla olduğu için rastgele 20.000'er dizi denendi; en kötü yol yaklaşıktır.":""}</div></div>`}
 function etkiKart(w,K,son){if(!K.length)return "";const E=etki(K,son);if(!E.length)return "";E.sort((a,b)=>b.fark-a.fark||a.i-b.i);
   return `<div class="card"><h2>Maç maç etkisi<span class="s">en kritik maç üstte</span></h2><div class="tbl"><table class="et"><thead><tr><th style="text-align:left">Maç</th><th><span class="k k1">1</span></th><th><span class="k kX">X</span></th><th><span class="k k2">2</span></th></tr></thead><tbody>
     ${E.map(e=>`<tr><td style="text-align:left;max-width:84px;overflow:hidden;text-overflow:ellipsis;padding-right:6px">${e.i+1}. ${esc((w.maclar||[])[e.i]||"")}</td>${e.v.map(x=>`<td style="background:var(${x.t12?"--ok-soft":"--bad-soft"})"><b style="color:var(${x.t12?"--ok":"--bad"});font-size:15px">${x.t12}</b><div class="muted" style="font-size:11px">13+ ${x.t13} · T${x.tav}</div></td>`).join("")}</tr>`).join("")}
@@ -401,6 +464,28 @@ function arsivEkran(){
       return `<div class="mac"><div class="no">${i+1}</div><div class="ad"><b>${esc((w.maclar||[])[i]||"")}</b><div class="small muted">${esc((w.tarih||[])[i]||"")}${skor(w,i)?" · <b>"+esc(skor(w,i))+"</b>":""}${tutan!=null?` · kolonların %${Math.round(tutan*100)}'i`:""}</div></div>
         <div>${dur==="bitti"&&s?`<span class="k k${s}" style="width:30px;height:28px">${s}</span>`:'<span class="pill warn">oynanıyor</span>'}</div></div>`}).join(""):'<div class="small muted">Henüz başlayan maç yok.</div>'}
       ${bek?`<div class="small muted" style="margin-top:8px">${bek} maç henüz başlamadı.</div>`:""}</div>`}
+
+/* ---------- Kasa: kişilerin kasadaki güncel parası (sadece sahibin "Tüm ekipler" bağlantısında gelir; ekip bağlantılarında yok) */
+function kasaVeri(){let en=null;Object.values(VERI).forEach(d=>{if(d&&d.kasa&&(!en||String(d.yayin||"")>String(en.yayin||"")))en={...d.kasa,yayin:d.yayin}});return en}
+function kasaMetin(k){const L=k.kisiler.filter(x=>x.bakiye<-0.005);
+  return L.length?"Kasa durumu:\n"+L.map(x=>`${x.ad}: ${tl(-x.bakiye)} atmalı`).join("\n"):"Kasada eksi bakiyesi olan yok."}
+function kasaEkran(){const k=kasaVeri();
+  if(!k)return `<div class="card empty"><b>Kasa bilgisi yok</b>Kasa sadece senin "Tüm ekipler" bağlantında görünür; bilgisayardaki Toto Masası açıkken kendiliğinden gelir.</div>`;
+  const L=k.kisiler||[],eksi=L.filter(x=>x.bakiye<-0.005),borc=eksi.reduce((a,x)=>a-x.bakiye,0);
+  const fark=k.nesine!=null&&k.toplam!=null?k.nesine-k.toplam:null;
+  return `<div class="card"><h2>Kasa<span class="s">güncelleme ${esc(k.yayin||"")}</span></h2>
+    <div class="tiles"><div class="tile"><div class="l">Kasadaki toplam</div><div class="v" style="font-size:19px">${tl(k.toplam)}</div><div class="small muted">${L.length} kişi${k.sahipsiz?` · kişisiz ${tl(k.sahipsiz)}`:""}</div></div>
+      <div class="tile ${eksi.length?"":"ok"}"><div class="l">Eksidekiler</div><div class="v" style="font-size:19px;${eksi.length?"color:var(--bad)":""}">${eksi.length?tl(borc):"yok"}</div><div class="small muted">${eksi.length?`${eksi.length} kişi para atmalı`:"herkes artıda"}</div></div></div>
+    ${k.nesine!=null?`<div class="small muted" style="margin-top:8px">Nesine bakiyesi ${tl(k.nesine)}${fark!=null&&Math.abs(fark)>=1?` · kasadan ${fark>0?"+":""}${tl(fark)} farklı`:""}</div>`:""}
+    ${eksi.length?`<div class="row" style="margin-top:10px"><button class="btn" id="kasaKopya">Kimin ne atacağını kopyala</button></div>`:""}</div>
+  <div class="card"><h2>Kişiler<span class="s">en eksideki üstte</span></h2>
+    ${L.length?L.map(x=>`<div class="kasa-s"><b>${esc(x.ad)}</b><span class="t ${x.bakiye<-0.005?"neg":x.bakiye>0.005?"pos":""}">${tl(x.bakiye)}</span>
+      <div class="d">${x.bakiye<-0.005?`<b style="color:var(--bad)">${tl(-x.bakiye)} atmalı</b> · `:""}yatırdı ${tl(x.giris)} · harcanan ${tl(x.harcama)} · kazanç ${tl(x.kazanc)}${x.cikis?` · çekti ${tl(x.cikis)}`:""}</div></div>`).join("")
+      :'<div class="small muted">Kasada kişi kaydı yok.</div>'}
+    <div class="small muted" style="margin-top:8px">Bakiye = yatırdığı + kazanç payı − kupon harcaması payı − çektiği. Bilgisayardaki Kasa sayfasıyla aynı hesap; buradan değiştirilemez.</div></div>
+  ${(k.ekipler||[]).length>1?`<div class="card"><h2>Ekipler</h2>${k.ekipler.map(e=>`<div class="kasa-s"><b>${esc(e.ad)}</b><span class="t">${tl(e.bakiye)}</span>${Math.abs(e.ortak||0)>=0.01?`<div class="d">ortak (kişiye dağıtılmamış) ${tl(e.ortak)}</div>`:""}</div>`).join("")}</div>`:""}`}
+document.addEventListener("click",async e=>{if(e.target.id!=="kasaKopya")return;const k=kasaVeri();if(!k)return;const m=kasaMetin(k);
+  try{await navigator.clipboard.writeText(m);toast("Kopyalandı")}catch(_){sheet(`<h3>Kopyala</h3><textarea style="width:100%;min-height:160px;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--panel2);color:var(--ink)" readonly>${esc(m)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn" onclick="kapat()">Kapat</button></div>`);const t=document.querySelector("#sheet textarea");if(t){t.focus();t.select()}}});
 
 /* ---------- Analiz (bilgisayardaki Analiz sekmesinden gönderilen; burada sadece okunur, hiçbir şey geri gitmez) */
 let ASEC=null,ASEK="ozet";
@@ -457,7 +542,7 @@ document.addEventListener("click",async e=>{
   if(t.classList.contains("fz")){IFILTRE=t.dataset.f;ciz();return}
   if(t.id==="ihGercek"){const w=hafta();SECIM[w.id]=(w.sonuclar||Array(15).fill(null)).slice();ciz();return}
   if(t.id==="ihTemiz"){const w=hafta();SECIM[w.id]=Array(15).fill(null);ciz();return}
-  if(t.id==="senBtn"){const w=hafta(),son=secim(w),K=secili(w);t.disabled=true;t.textContent="Hesaplanıyor…";setTimeout(()=>{SEN[senaryoAnahtar(w,son)]=senaryoHesapla(K,son);ciz()},30);return}
+  if(t.id==="senBtn"){const w=hafta(),son=secim(w),K=secili(w);t.disabled=true;t.textContent="Hesaplanıyor…";setTimeout(()=>{SEN[senaryoAnahtar(w,son)]=senaryoHesapla(K,son,gercekP(w,hepsiKol(K)));ciz()},30);return}
   if(t.classList.contains("sb")){const w=hafta(),sec=secim(w),i=+t.dataset.i,o=t.dataset.o;sec[i]=sec[i]===o?null:o;const y=window.scrollY;ciz();window.scrollTo(0,y);return}
 });
 $("#haftaSec").onchange=e=>{ASEC=null;AKTIF=e.target.value;ls("cepHafta",AKTIF);ciz()};
@@ -474,7 +559,7 @@ function ayarAc(){const L=erisimler();sheet(`<h3>Erişimler</h3>
   <div class="small muted">Bu cihazda kayıtlı kişiye özel bağlantılar. Kolonlar şifreli saklanır; şifre sadece bu bağlantıda ve bu telefonda bulunur.</div>
   <div class="list">${L.length?L.map((e,j)=>`<div class="li" style="cursor:default"><div class="m"><b>${esc(e.ad||"Bağlantı")}</b><div class="small ${e.durum==="ok"?"muted":""}" style="${e.durum&&e.durum!=="ok"?"color:var(--bad)":""}">${e.durum==="ok"?(e.yayin?`son yayın ${esc(e.yayin)}`:"çalışıyor"):esc(erisimSorun(e))||"henüz kontrol edilmedi"}</div></div><button class="btn bad" data-sil="${j}">Kaldır</button></div>`).join(""):'<div class="muted small">Kayıtlı bağlantı yok.</div>'}</div>
   <label class="field">Yeni bağlantı ekle<input id="kodGir2" placeholder="Bağlantıyı yapıştır"></label>
-  <div class="small muted">Sonuçlar Nesine'den yaklaşık 15 dakikada bir otomatik güncellenir; sayfa açıkken 2 dakikada bir kontrol eder.</div>
+  <div class="small muted">Maç saatlerinde sonuçlar Nesine'den birkaç dakikada bir, bilgisayardaki Toto Masası açıksa canlı skorlar da 2-3 dakikada bir gelir; sayfa açıkken dakikada bir kontrol eder.</div>
   <div class="row" style="justify-content:flex-end"><button class="btn" onclick="kapat()">Kapat</button><button class="btn pri" id="kodEkle2">Ekle</button></div>`);
   document.querySelectorAll("[data-sil]").forEach(b=>b.onclick=()=>{const L2=erisimler(),e=L2.splice(+b.dataset.sil,1)[0];erisimKaydet(L2);if(e)delete VERI[e.id];W=kur();ayarAc();ciz()});
   $("#kodEkle2").onclick=()=>kodEkle($("#kodGir2").value)}
@@ -485,7 +570,7 @@ document.addEventListener("click",e=>{if(e.target.id==="kodEkle")kodEkle($("#kod
 (function(){const e=erisimCoz(decodeURIComponent(location.hash.slice(1)));if(e)erisimEkle(e)})();
 window.addEventListener("hashchange",()=>{const e=erisimCoz(decodeURIComponent(location.hash.slice(1)));if(e&&erisimEkle(e))yenile(false)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!KONTROL||Date.now()-KONTROL>60000))yenile(true)});
-setInterval(()=>{if(!document.hidden)yenile(true)},120000);
+setInterval(()=>{if(!document.hidden)yenile(true)},60000);
 yenile(false);
 
 </script>

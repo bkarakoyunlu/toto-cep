@@ -1,9 +1,10 @@
 """Nesine Spor Toto sonuçlarını okuyup veri/sonuclar.json dosyasına yazar.
 
-GitHub Actions tarafından 15 dakikada bir çalıştırılır. Sadece herkese açık sonuç sayfasını okur;
+GitHub Actions tarafından çalıştırılır (maç saatlerinde robot/dongu.py ile birkaç dakikada bir). Sadece herkese açık sonuç sayfasını okur;
 hiçbir kişisel veri, kupon ya da şifre içermez. Değişiklik yoksa dosyaya dokunmaz.
 """
 import json
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -39,10 +40,21 @@ def tamam_mi(h, sira):
     return hepsi and (bool(h.get("ikramiye")) or sira >= HER_SEFER)
 
 
+CANLI = re.compile(r"\d+\s*(\+\s*\d+)?\s*'|^İY|devre|başladı", re.I)
+
+
+def canli_mi(durum):
+    """Nesine maç oynanırken de o anki skora göre 1/X/2 yazar; dakika görünen satır henüz bitmemiştir."""
+    d = (durum or "").strip()
+    return bool(d) and not d.lower().startswith("bitti") and bool(CANLI.search(d))
+
+
 def kaydet_hafta(v):
     maclar = []
     for r in v["satirlar"][:15]:
         sonuc = (r.get("sonuc") or "").strip().upper().replace("0", "X")
+        if canli_mi(r.get("durum")):
+            sonuc = ""
         maclar.append({"no": r.get("no"), "tarih": r.get("tarih", ""), "ad": r.get("ad", ""),
                        "durum": r.get("durum", ""), "sonuc": sonuc if sonuc in ("1", "X", "2") else None})
     return {"maclar": maclar, "ikramiye": v.get("ikramiye") or []}
@@ -66,6 +78,7 @@ def secime_gec(s, deger, metin, onceki):
 
 
 def main():
+    """Bir kez okur; dosya değiştiyse True döner."""
     eski = json.loads(DOSYA.read_text(encoding="utf-8")) if DOSYA.exists() else {"haftalar": {}}
     haftalar = dict(eski.get("haftalar") or {})
     yeni = {}
@@ -114,7 +127,8 @@ def main():
         DOSYA.parent.mkdir(exist_ok=True)
         DOSYA.write_text(json.dumps({"guncel": simdi, "kaynak": "nesine.com/sportoto", "haftalar": haftalar},
                                     ensure_ascii=False, indent=0), encoding="utf-8")
-    print(("güncellendi: " + ", ".join(yeni)) if degisti else "değişiklik yok", "| okunan:", len(yeni))
+    print(("güncellendi: " + ", ".join(yeni)) if degisti else "değişiklik yok", "| okunan:", len(yeni), flush=True)
+    return degisti
 
 
 if __name__ == "__main__":
