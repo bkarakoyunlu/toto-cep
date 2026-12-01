@@ -1,5 +1,5 @@
 {
-"guncel": "2026-11-30 21:51",
+"guncel": "2026-12-01 08:38",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "27.11.2026 - 30.11.2026": {
@@ -64,7 +64,7 @@
 "no": 9,
 "tarih": "30.11.2026 21:00",
 "ad": "Beşiktaş A.Ş.-Galatasaray A.Ş.",
-"durum": "D.A. / 1-1",
+"durum": "Bitti / 1-1",
 "sonuc": "X"
 },
 {
@@ -110,8 +110,29 @@
 "sonuc": "2"
 }
 ],
-"ikramiye": [],
-"guncel": "2026-11-30 21:51"
+"ikramiye": [
+{
+"bilen": 15,
+"adet": 0,
+"kazanc": 37634106.02
+},
+{
+"bilen": 14,
+"adet": 17,
+"kazanc": 885508.37
+},
+{
+"bilen": 13,
+"adet": 337,
+"kazanc": 42187.91
+},
+{
+"bilen": 12,
+"adet": 3659,
+"kazanc": 4571.26
+}
+],
+"guncel": "2026-12-01 08:38"
 },
 "24.11.2026 - 28.11.2026": {
 "maclar": [
