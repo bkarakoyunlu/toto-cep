@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-03 01:09",
+"guncel": "2026-12-03 01:13",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "01.12.2026 - 03.12.2026": {
@@ -57,8 +57,8 @@
 "no": 8,
 "tarih": "02.12.2026 23:15",
 "ad": "Aston Villa-Everton",
-"durum": "90+184' / 2-1",
-"sonuc": null
+"durum": "Bitti / 2-1",
+"sonuc": "1"
 },
 {
 "no": 9,
@@ -92,7 +92,7 @@
 "no": 13,
 "tarih": "02.12.2026 23:00",
 "ad": "Barcelona-Atletico Madrid",
-"durum": "90+168' / 2-0",
+"durum": "90+172' / 2-0",
 "sonuc": null
 },
 {
@@ -111,7 +111,7 @@
 }
 ],
 "ikramiye": [],
-"guncel": "2026-12-03 01:09"
+"guncel": "2026-12-03 01:13"
 },
 "27.11.2026 - 30.11.2026": {
 "maclar": [
