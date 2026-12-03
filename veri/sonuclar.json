@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-03 01:17",
+"guncel": "2026-12-04 00:27",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "01.12.2026 - 03.12.2026": {
@@ -92,8 +92,8 @@
 "no": 13,
 "tarih": "02.12.2026 23:00",
 "ad": "Barcelona-Atletico Madrid",
-"durum": "90+176' / 2-0",
-"sonuc": null
+"durum": "Bitti / 2-1",
+"sonuc": "1"
 },
 {
 "no": 14,
@@ -110,8 +110,29 @@
 "sonuc": "2"
 }
 ],
-"ikramiye": [],
-"guncel": "2026-12-03 01:17"
+"ikramiye": [
+{
+"bilen": 15,
+"adet": 10,
+"kazanc": 7764770.35
+},
+{
+"bilen": 14,
+"adet": 1308,
+"kazanc": 12236.57
+},
+{
+"bilen": 13,
+"adet": 22254,
+"kazanc": 679.25
+},
+{
+"bilen": 12,
+"adet": 164609,
+"kazanc": 108.03
+}
+],
+"guncel": "2026-12-04 00:27"
 },
 "27.11.2026 - 30.11.2026": {
 "maclar": [
