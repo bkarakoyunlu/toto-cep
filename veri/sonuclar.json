@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-07 20:46",
+"guncel": "2026-12-08 08:18",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "04.12.2026 - 07.12.2026": {
@@ -64,7 +64,7 @@
 "no": 9,
 "tarih": "07.12.2026 20:00",
 "ad": "Kasımpaşa A.Ş.-Göztepe A.Ş.",
-"durum": "D.A. / 0-0",
+"durum": "Bitti / 1-1",
 "sonuc": "X"
 },
 {
@@ -110,8 +110,29 @@
 "sonuc": "2"
 }
 ],
-"ikramiye": [],
-"guncel": "2026-12-07 20:46"
+"ikramiye": [
+{
+"bilen": 15,
+"adet": 0,
+"kazanc": 45624157.09
+},
+{
+"bilen": 14,
+"adet": 15,
+"kazanc": 1216644.18
+},
+{
+"bilen": 13,
+"adet": 409,
+"kazanc": 42141.3
+},
+{
+"bilen": 12,
+"adet": 5691,
+"kazanc": 3563.06
+}
+],
+"guncel": "2026-12-08 08:18"
 },
 "01.12.2026 - 03.12.2026": {
 "maclar": [
