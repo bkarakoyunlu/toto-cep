@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-12 07:27",
+"guncel": "2026-12-12 22:58",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "11.12.2026 - 14.12.2026": {
@@ -15,22 +15,22 @@
 "no": 2,
 "tarih": "12.12.2026 13:30",
 "ad": "Erzurumspor FK-Kasımpaşa A.Ş.",
-"durum": "",
-"sonuc": null
+"durum": "Bitti / 0-1",
+"sonuc": "2"
 },
 {
 "no": 3,
 "tarih": "12.12.2026 16:00",
 "ad": "Alanyaspor-Samsunspor A.Ş.",
-"durum": "",
-"sonuc": null
+"durum": "Bitti / 1-2",
+"sonuc": "2"
 },
 {
 "no": 4,
 "tarih": "12.12.2026 19:00",
 "ad": "Eyüpspor-Galatasaray A.Ş.",
-"durum": "",
-"sonuc": null
+"durum": "Bitti / 0-4",
+"sonuc": "2"
 },
 {
 "no": 5,
@@ -85,15 +85,15 @@
 "no": 12,
 "tarih": "12.12.2026 18:00",
 "ad": "Liverpool-Leeds United",
-"durum": "",
-"sonuc": null
+"durum": "Bitti / 0-0",
+"sonuc": "X"
 },
 {
 "no": 13,
 "tarih": "12.12.2026 20:30",
 "ad": "Manchester City-Chelsea",
-"durum": "",
-"sonuc": null
+"durum": "Bitti / 3-3",
+"sonuc": "X"
 },
 {
 "no": 14,
@@ -111,7 +111,7 @@
 }
 ],
 "ikramiye": [],
-"guncel": "2026-12-12 07:27"
+"guncel": "2026-12-12 22:58"
 },
 "08.12.2026 - 11.12.2026": {
 "maclar": [
