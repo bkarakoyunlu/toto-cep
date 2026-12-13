@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-13 16:42",
+"guncel": "2026-12-13 16:50",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "11.12.2026 - 14.12.2026": {
@@ -43,15 +43,15 @@
 "no": 6,
 "tarih": "13.12.2026 16:00",
 "ad": "Göztepe A.Ş.-Konyaspor",
-"durum": "45+175' / 1-0",
+"durum": "45+183' / 1-0",
 "sonuc": null
 },
 {
 "no": 7,
 "tarih": "13.12.2026 16:00",
 "ad": "Çaykur Rizespor A.Ş.-Başakşehir FK",
-"durum": "45+176' / 1-0",
-"sonuc": null
+"durum": "D.A. / 1-0",
+"sonuc": "1"
 },
 {
 "no": 8,
@@ -111,7 +111,7 @@
 }
 ],
 "ikramiye": [],
-"guncel": "2026-12-13 16:42"
+"guncel": "2026-12-13 16:50"
 },
 "08.12.2026 - 11.12.2026": {
 "maclar": [
