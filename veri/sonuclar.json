@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-14 20:50",
+"guncel": "2026-12-15 14:11",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "11.12.2026 - 14.12.2026": {
@@ -64,8 +64,8 @@
 "no": 9,
 "tarih": "14.12.2026 20:00",
 "ad": "Gaziantep FK A.Ş.-Beşiktaş A.Ş.",
-"durum": "D.A. / 0-0",
-"sonuc": "X"
+"durum": "Bitti / 1-3",
+"sonuc": "2"
 },
 {
 "no": 10,
@@ -110,8 +110,29 @@
 "sonuc": "X"
 }
 ],
-"ikramiye": [],
-"guncel": "2026-12-14 20:50"
+"ikramiye": [
+{
+"bilen": 15,
+"adet": 56,
+"kazanc": 3008700.48
+},
+{
+"bilen": 14,
+"adet": 1229,
+"kazanc": 24439.89
+},
+{
+"bilen": 13,
+"adet": 14130,
+"kazanc": 2007.63
+},
+{
+"bilen": 12,
+"adet": 101015,
+"kazanc": 330.38
+}
+],
+"guncel": "2026-12-15 14:11"
 },
 "08.12.2026 - 11.12.2026": {
 "maclar": [
