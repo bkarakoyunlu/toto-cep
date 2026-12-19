@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-19 20:49",
+"guncel": "2026-12-19 20:54",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "18.12.2026 - 21.12.2026": {
@@ -36,7 +36,7 @@
 "no": 5,
 "tarih": "19.12.2026 19:00",
 "ad": "Galatasaray A.Ş.-Alanyaspor",
-"durum": "90+180' / 1-1",
+"durum": "90+184' / 1-1",
 "sonuc": null
 },
 {
@@ -78,14 +78,14 @@
 "no": 11,
 "tarih": "19.12.2026 20:30",
 "ad": "Leipzig-B. Dortmund",
-"durum": "45+154' / 1-0",
+"durum": "45+158' / 1-0",
 "sonuc": null
 },
 {
 "no": 12,
 "tarih": "19.12.2026 20:30",
 "ad": "Liverpool-Tottenham",
-"durum": "45+154' / 0-0",
+"durum": "45+158' / 0-0",
 "sonuc": null
 },
 {
@@ -99,8 +99,8 @@
 "no": 14,
 "tarih": "19.12.2026 20:00",
 "ad": "AC Milan-Como 1907",
-"durum": "45+183' / 1-0",
-"sonuc": null
+"durum": "D.A. / 1-0",
+"sonuc": "1"
 },
 {
 "no": 15,
@@ -111,7 +111,7 @@
 }
 ],
 "ikramiye": [],
-"guncel": "2026-12-19 20:49"
+"guncel": "2026-12-19 20:54"
 },
 "11.12.2026 - 14.12.2026": {
 "maclar": [
