@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-21 20:49",
+"guncel": "2026-12-22 05:42",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "18.12.2026 - 21.12.2026": {
@@ -64,8 +64,8 @@
 "no": 9,
 "tarih": "21.12.2026 20:00",
 "ad": "Trabzonspor A.Ş.-Kocaelispor",
-"durum": "D.A. / 0-0",
-"sonuc": "X"
+"durum": "Bitti / 0-1",
+"sonuc": "2"
 },
 {
 "no": 10,
@@ -110,8 +110,29 @@
 "sonuc": "2"
 }
 ],
-"ikramiye": [],
-"guncel": "2026-12-21 20:49"
+"ikramiye": [
+{
+"bilen": 15,
+"adet": 0,
+"kazanc": 59192374.46
+},
+{
+"bilen": 14,
+"adet": 11,
+"kazanc": 2152449.98
+},
+{
+"bilen": 13,
+"adet": 243,
+"kazanc": 92022.89
+},
+{
+"bilen": 12,
+"adet": 3615,
+"kazanc": 7277.37
+}
+],
+"guncel": "2026-12-22 05:42"
 },
 "11.12.2026 - 14.12.2026": {
 "maclar": [
