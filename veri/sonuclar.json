@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-30 01:06",
+"guncel": "2026-12-30 01:10",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "29.12.2026 - 31.12.2026": {
@@ -22,8 +22,8 @@
 "no": 3,
 "tarih": "29.12.2026 23:15",
 "ad": "Everton-Manchester City",
-"durum": "90+181' / 0-0",
-"sonuc": null
+"durum": "Bitti / 0-0",
+"sonuc": "X"
 },
 {
 "no": 4,
@@ -78,7 +78,7 @@
 "no": 11,
 "tarih": "29.12.2026 23:45",
 "ad": "Benfica-Sporting Lizbon",
-"durum": "90+145' / 2-1",
+"durum": "90+150' / 2-1",
 "sonuc": null
 },
 {
@@ -106,12 +106,12 @@
 "no": 15,
 "tarih": "29.12.2026 23:15",
 "ad": "Southampton-West Ham",
-"durum": "90+183' / 0-3",
-"sonuc": null
+"durum": "Bitti / 0-3",
+"sonuc": "2"
 }
 ],
 "ikramiye": [],
-"guncel": "2026-12-30 01:06"
+"guncel": "2026-12-30 01:10"
 },
 "26.12.2026 - 27.12.2026": {
 "maclar": [
