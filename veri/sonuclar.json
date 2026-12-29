@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-30 00:03",
+"guncel": "2026-12-30 00:07",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "29.12.2026 - 31.12.2026": {
@@ -8,22 +8,22 @@
 "no": 1,
 "tarih": "29.12.2026 22:30",
 "ad": "Hull City-Leeds United",
-"durum": "90+163' / 0-3",
+"durum": "90+167' / 0-3",
 "sonuc": null
 },
 {
 "no": 2,
 "tarih": "29.12.2026 22:30",
 "ad": "Tottenham-Brighton",
-"durum": "90+166' / 1-1",
+"durum": "90+171' / 1-1",
 "sonuc": null
 },
 {
 "no": 3,
 "tarih": "29.12.2026 23:15",
 "ad": "Everton-Manchester City",
-"durum": "45+181' / 0-0",
-"sonuc": null
+"durum": "D.A. / 0-0",
+"sonuc": "X"
 },
 {
 "no": 4,
@@ -78,29 +78,29 @@
 "no": 11,
 "tarih": "29.12.2026 23:45",
 "ad": "Benfica-Sporting Lizbon",
-"durum": "45+148' / 0-1",
+"durum": "45+152' / 0-1",
 "sonuc": null
 },
 {
 "no": 12,
 "tarih": "29.12.2026 22:45",
 "ad": "Swansea City-Queens Park Rangers",
-"durum": "90+147' / 1-1",
+"durum": "90+152' / 1-1",
 "sonuc": null
 },
 {
 "no": 13,
 "tarih": "29.12.2026 22:45",
 "ad": "Watford-Wolverhampton",
-"durum": "90+149' / 0-0",
+"durum": "90+153' / 0-0",
 "sonuc": null
 },
 {
 "no": 14,
 "tarih": "29.12.2026 23:00",
 "ad": "Birmingham-Cardiff City",
-"durum": "D.A. / 1-2",
-"sonuc": "2"
+"durum": "90+137' / 2-2",
+"sonuc": null
 },
 {
 "no": 15,
@@ -111,7 +111,7 @@
 }
 ],
 "ikramiye": [],
-"guncel": "2026-12-30 00:03"
+"guncel": "2026-12-30 00:07"
 },
 "26.12.2026 - 27.12.2026": {
 "maclar": [
