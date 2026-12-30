@@ -1,5 +1,5 @@
 {
-"guncel": "2026-12-31 00:01",
+"guncel": "2026-12-31 00:06",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "29.12.2026 - 31.12.2026": {
@@ -29,50 +29,50 @@
 "no": 4,
 "tarih": "30.12.2026 22:30",
 "ad": "Coventry-Brentford",
-"durum": "90+161' / 1-2",
+"durum": "90+165' / 1-2",
 "sonuc": null
 },
 {
 "no": 5,
 "tarih": "30.12.2026 22:30",
 "ad": "Crystal Palace-Bournemouth",
-"durum": "90+157' / 0-0",
+"durum": "90+162' / 0-1",
 "sonuc": null
 },
 {
 "no": 6,
 "tarih": "30.12.2026 22:30",
 "ad": "Fulham-Arsenal",
-"durum": "90+163' / 1-2",
+"durum": "90+168' / 1-2",
 "sonuc": null
 },
 {
 "no": 7,
 "tarih": "30.12.2026 22:30",
 "ad": "Manchester United-Sunderland",
-"durum": "90+162' / 2-0",
+"durum": "90+166' / 2-0",
 "sonuc": null
 },
 {
 "no": 8,
 "tarih": "30.12.2026 22:30",
 "ad": "Newcastle United-Nottingham Forest",
-"durum": "90+162' / 2-2",
+"durum": "90+166' / 2-2",
 "sonuc": null
 },
 {
 "no": 9,
 "tarih": "30.12.2026 23:15",
 "ad": "Aston Villa-Liverpool",
-"durum": "45+180' / 2-0",
+"durum": "45+184' / 2-0",
 "sonuc": null
 },
 {
 "no": 10,
 "tarih": "30.12.2026 23:15",
 "ad": "Ipswich Town-Chelsea",
-"durum": "45+180' / 0-1",
-"sonuc": null
+"durum": "D.A. / 0-1",
+"sonuc": "2"
 },
 {
 "no": 11,
@@ -111,7 +111,7 @@
 }
 ],
 "ikramiye": [],
-"guncel": "2026-12-31 00:01"
+"guncel": "2026-12-31 00:06"
 },
 "26.12.2026 - 27.12.2026": {
 "maclar": [
