@@ -1,5 +1,5 @@
 {
-"guncel": "2027-01-02 16:12",
+"guncel": "2027-01-02 16:16",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "01.01.2027 - 04.01.2027": {
@@ -22,8 +22,8 @@
 "no": 3,
 "tarih": "02.01.2027 15:30",
 "ad": "Brighton-Manchester United",
-"durum": "45+177' / 1-0",
-"sonuc": null
+"durum": "D.A. / 1-0",
+"sonuc": "1"
 },
 {
 "no": 4,
@@ -111,7 +111,7 @@
 }
 ],
 "ikramiye": [],
-"guncel": "2027-01-02 16:12"
+"guncel": "2027-01-02 16:16"
 },
 "29.12.2026 - 31.12.2026": {
 "maclar": [
