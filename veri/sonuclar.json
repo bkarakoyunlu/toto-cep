@@ -1,5 +1,5 @@
 {
-"guncel": "2027-01-02 16:59",
+"guncel": "2027-01-02 18:52",
 "kaynak": "nesine.com/sportoto",
 "haftalar": {
 "01.01.2027 - 04.01.2027": {
@@ -22,22 +22,22 @@
 "no": 3,
 "tarih": "02.01.2027 15:30",
 "ad": "Brighton-Manchester United",
-"durum": "90+161' / 3-2",
-"sonuc": null
+"durum": "Bitti / 4-2",
+"sonuc": "1"
 },
 {
 "no": 4,
 "tarih": "02.01.2027 18:00",
 "ad": "Brentford-Crystal Palace",
-"durum": "",
-"sonuc": null
+"durum": "D.A. / 1-2",
+"sonuc": "2"
 },
 {
 "no": 5,
 "tarih": "02.01.2027 18:00",
 "ad": "Sunderland-Hull City",
-"durum": "",
-"sonuc": null
+"durum": "D.A. / 0-0",
+"sonuc": "X"
 },
 {
 "no": 6,
@@ -85,7 +85,7 @@
 "no": 12,
 "tarih": "02.01.2027 17:00",
 "ad": "Fiorentina-Lazio",
-"durum": "",
+"durum": "90+179' / 5-2",
 "sonuc": null
 },
 {
@@ -111,7 +111,7 @@
 }
 ],
 "ikramiye": [],
-"guncel": "2027-01-02 16:59"
+"guncel": "2027-01-02 18:52"
 },
 "29.12.2026 - 31.12.2026": {
 "maclar": [
